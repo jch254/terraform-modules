@@ -3,6 +3,24 @@ locals {
   origin_id            = "s3-${var.bucket_name}"
   has_aliases          = length(var.dns_names) > 0
   spa_fallback_enabled = var.spa_fallback_path != null && var.spa_fallback_path != ""
+  not_found_enabled    = var.not_found_page_path != null && var.not_found_page_path != ""
+
+  # S3 with OAC (and no s3:ListBucket grant) answers 403 for missing keys, so
+  # both 403 and 404 are mapped to the configured error page.
+  error_response_codes = toset(["403", "404"])
+
+  # CloudFront Function names: 1-64 chars of [A-Za-z0-9_-].
+  directory_index_function_name = substr("${replace(var.bucket_name, "/[^A-Za-z0-9_-]/", "-")}-directory-index", 0, 64)
+}
+
+resource "aws_cloudfront_function" "directory_index" {
+  count = var.directory_index_rewrite ? 1 : 0
+
+  name    = local.directory_index_function_name
+  runtime = "cloudfront-js-2.0"
+  comment = "Directory index rewrite for ${var.bucket_name}"
+  publish = true
+  code    = file("${path.module}/functions/directory-index.js")
 }
 
 resource "aws_s3_bucket" "this" {
@@ -59,14 +77,34 @@ resource "aws_cloudfront_distribution" "this" {
     compress               = true
     # AWS-managed CachingOptimized policy
     cache_policy_id = "658327ea-f89d-4fab-a63d-7e88639e58f6"
+
+    dynamic "function_association" {
+      for_each = aws_cloudfront_function.directory_index
+      content {
+        event_type   = "viewer-request"
+        function_arn = function_association.value.arn
+      }
+    }
   }
 
+  # SPA mode: every 403/404 serves the app shell with HTTP 200.
   dynamic "custom_error_response" {
-    for_each = local.spa_fallback_enabled ? toset(["403", "404"]) : toset([])
+    for_each = local.spa_fallback_enabled ? local.error_response_codes : toset([])
     content {
       error_code         = tonumber(custom_error_response.value)
       response_code      = 200
       response_page_path = var.spa_fallback_path
+    }
+  }
+
+  # Multi-page mode: every 403/404 serves the site's 404 page with HTTP 404.
+  dynamic "custom_error_response" {
+    for_each = local.not_found_enabled ? local.error_response_codes : toset([])
+    content {
+      error_code            = tonumber(custom_error_response.value)
+      response_code         = 404
+      response_page_path    = var.not_found_page_path
+      error_caching_min_ttl = var.not_found_error_caching_min_ttl
     }
   }
 
@@ -89,6 +127,11 @@ resource "aws_cloudfront_distribution" "this" {
     precondition {
       condition     = !local.has_aliases || local.use_acm
       error_message = "acm_arn must be set when dns_names is non-empty (CloudFront requires an ACM cert for custom aliases)."
+    }
+
+    precondition {
+      condition     = !(local.spa_fallback_enabled && local.not_found_enabled)
+      error_message = "spa_fallback_path and not_found_page_path are mutually exclusive. Set spa_fallback_path = \"\" when using not_found_page_path."
     }
   }
 }

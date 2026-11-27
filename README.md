@@ -259,6 +259,7 @@ Tags this repo has shipped. See [Tags and versioning](#tags-and-versioning) for 
 - `1.17.0`: modernised web-app module.
 - `1.18.0`: `dynamodb-single-table` gains point-in-time recovery and deletion protection, both defaulting **on** for data safety. Bumping existing consumers to `1.18.0` enables both on already-deployed tables — an in-place `~ change` (no recreation). Pass `point_in_time_recovery_enabled = false` / `deletion_protection_enabled = false` to keep prior behaviour.
 - `1.19.0`: adds `lambda-http-service` (container-image Lambda behind an API Gateway HTTP API proxy, mirroring the `ecs-http-service` HTTP surface) and `lambda-runtime-iam` (single container-image Lambda execution role, the Lambda-trust analogue of `app-runtime-iam`), giving a serverless compute backend that reuses the existing custom-domain and DNS layer.
+- `1.20.0`: `web-app` supports multi-page static sites. `directory_index_rewrite` attaches a viewer-request CloudFront Function that serves `/path/index.html` for `/path/` and 301-redirects extensionless `/path` to `/path/`, and `not_found_page_path` serves a 404 page with a real HTTP 404. Additive: defaults keep the existing SPA behaviour, so current consumers see no plan diff.
 
 ## License
 

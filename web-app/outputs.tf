@@ -27,3 +27,8 @@ output "cloudfront_hosted_zone_id" {
   description = "Route 53 hosted zone ID for the CloudFront distribution (Z2FDTNDATAQYW2 globally). Useful for Route 53 alias records."
   value       = aws_cloudfront_distribution.this.hosted_zone_id
 }
+
+output "directory_index_function_arn" {
+  description = "ARN of the directory index CloudFront Function, or null when directory_index_rewrite is false."
+  value       = try(aws_cloudfront_function.directory_index[0].arn, null)
+}

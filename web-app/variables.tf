@@ -33,6 +33,24 @@ variable "spa_fallback_path" {
   default     = "/index.html"
 }
 
+variable "directory_index_rewrite" {
+  description = "Attach a viewer-request CloudFront Function for multi-page static sites: URIs ending in / are rewritten to <uri>index.html, and extensionless URIs are 301-redirected to <uri>/. Needed because S3 REST origins do not resolve directory indexes."
+  type        = bool
+  default     = false
+}
+
+variable "not_found_page_path" {
+  description = "Path served with HTTP 404 in place of 403/404 responses (e.g. /404.html) for multi-page static sites. Mutually exclusive with spa_fallback_path; set spa_fallback_path = \"\" to use it. Null or empty disables."
+  type        = string
+  default     = null
+}
+
+variable "not_found_error_caching_min_ttl" {
+  description = "Seconds CloudFront caches 403/404 responses when not_found_page_path is set."
+  type        = number
+  default     = 10
+}
+
 variable "force_destroy" {
   description = "Whether to force-destroy the S3 bucket on terraform destroy (deletes all objects)."
   type        = bool

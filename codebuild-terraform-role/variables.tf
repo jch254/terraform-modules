@@ -1,4 +1,4 @@
-variable "name" {
+oh ycan variable "name" {
   description = "Project or platform name prefix."
   type        = string
 }
