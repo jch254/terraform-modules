@@ -92,5 +92,6 @@ module "ecs_fargate_service" {
   container_insights                  = var.container_insights
   operating_system_family             = var.operating_system_family
   cpu_architecture                    = var.cpu_architecture
+  capacity_provider_strategy          = var.capacity_provider_strategy
   tags                                = local.tags
 }

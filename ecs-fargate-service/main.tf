@@ -59,6 +59,13 @@ resource "aws_ecs_cluster" "main" {
   tags = local.cluster_tags
 }
 
+resource "aws_ecs_cluster_capacity_providers" "main" {
+  count = length(var.capacity_provider_strategy) > 0 ? 1 : 0
+
+  cluster_name       = aws_ecs_cluster.main.name
+  capacity_providers = ["FARGATE", "FARGATE_SPOT"]
+}
+
 resource "aws_ecs_task_definition" "main" {
   family                   = local.task_family
   network_mode             = "awsvpc"
@@ -109,7 +116,21 @@ resource "aws_ecs_service" "main" {
   cluster         = aws_ecs_cluster.main.id
   task_definition = aws_ecs_task_definition.main.arn
   desired_count   = var.desired_count
-  launch_type     = "FARGATE"
+  launch_type     = length(var.capacity_provider_strategy) > 0 ? null : "FARGATE"
+
+  # Switching between launch_type and a capacity provider strategy on an
+  # existing service is an in-place update only with a forced deployment.
+  force_new_deployment = length(var.capacity_provider_strategy) > 0
+
+  dynamic "capacity_provider_strategy" {
+    for_each = var.capacity_provider_strategy
+
+    content {
+      capacity_provider = capacity_provider_strategy.value.capacity_provider
+      weight            = capacity_provider_strategy.value.weight
+      base              = capacity_provider_strategy.value.base
+    }
+  }
 
   deployment_minimum_healthy_percent = var.deployment_minimum_healthy_percent
   deployment_maximum_percent         = var.deployment_maximum_percent
@@ -132,4 +153,6 @@ resource "aws_ecs_service" "main" {
   }
 
   tags = local.service_tags
+
+  depends_on = [aws_ecs_cluster_capacity_providers.main]
 }

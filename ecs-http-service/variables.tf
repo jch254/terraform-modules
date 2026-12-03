@@ -219,6 +219,21 @@ variable "cpu_architecture" {
   default     = "X86_64"
 }
 
+variable "capacity_provider_strategy" {
+  description = "Optional capacity provider strategy for the service, e.g. [{ capacity_provider = \"FARGATE_SPOT\", weight = 1 }]. When empty the service uses launch_type FARGATE. When set, the module also associates FARGATE and FARGATE_SPOT with the cluster."
+  type = list(object({
+    capacity_provider = string
+    weight            = optional(number, 1)
+    base              = optional(number, 0)
+  }))
+  default = []
+
+  validation {
+    condition     = alltrue([for s in var.capacity_provider_strategy : contains(["FARGATE", "FARGATE_SPOT"], s.capacity_provider)])
+    error_message = "capacity_provider must be FARGATE or FARGATE_SPOT."
+  }
+}
+
 variable "cloudmap_namespace_name" {
   description = "Private DNS namespace name. Defaults to <name>.local."
   type        = string

@@ -130,6 +130,7 @@ locals {
         "ecs:CreateCluster",
         "ecs:DeleteCluster",
         "ecs:DescribeClusters",
+        "ecs:PutClusterCapacityProviders",
         "ecs:CreateService",
         "ecs:UpdateService",
         "ecs:DeleteService",

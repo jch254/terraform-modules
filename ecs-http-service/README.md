@@ -9,6 +9,8 @@ Composite module for the standard low-cost ECS HTTP runtime:
 
 Use this for new apps that follow the reference architecture runtime shape. Keep using the primitive modules directly when an app needs bespoke networking, multiple services, or migration-specific state handling.
 
+`capacity_provider_strategy` and `cpu_architecture` pass through to `ecs-fargate-service`; see its README for running on Fargate Spot and the in-place migration steps.
+
 Custom domains, ACM certificates, DNS records, ECR repositories, DynamoDB tables, runtime IAM roles, CodeBuild projects, and app-specific secrets remain outside this module.
 
 ## Example

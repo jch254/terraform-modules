@@ -47,6 +47,20 @@ module "ecs_fargate_service" {
 
 Defaults preserve the current reference-architecture deployment posture: Fargate, `awsvpc`, public subnet support with `assign_public_ip = true`, desired count `1`, deployment minimum healthy percent `100`, maximum percent `200`, health check grace period `60`, deployment circuit breaker enabled with rollback, disabled container insights, Linux/X86_64 runtime, container port `3000`, and the existing health check command.
 
+## Fargate Spot
+
+Pass `capacity_provider_strategy` to run the service on capacity providers instead of `launch_type = "FARGATE"`. The module then associates `FARGATE` and `FARGATE_SPOT` with the cluster and sets `force_new_deployment` on the service.
+
+```hcl
+  cpu_architecture = "ARM64"
+
+  capacity_provider_strategy = [
+    { capacity_provider = "FARGATE_SPOT", weight = 1 },
+  ]
+```
+
+AWS provider 5.x plans a service replacement when an existing service moves from `launch_type` to a capacity provider strategy. To keep the service in place, switch the live service first (`aws ecs put-cluster-capacity-providers`, then `aws ecs update-service --capacity-provider-strategy ... --force-new-deployment`), refresh the service into state, then apply.
+
 ## Migration Notes
 
 Move the ECS cluster, task definition, and service into this module before applying. ECS service replacement is not acceptable. A task definition revision can be acceptable only when the consumer migration explicitly justifies it, typically due to normalized container definition JSON, image tag changes, or intentional app configuration changes.
