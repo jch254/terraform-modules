@@ -73,6 +73,12 @@ variable "cache_bucket" {
   default     = ""
 }
 
+variable "cache_modes" {
+  description = "Local cache modes (LOCAL_DOCKER_LAYER_CACHE, LOCAL_SOURCE_CACHE, LOCAL_CUSTOM_CACHE). When set, the project uses a LOCAL cache instead of the S3 cache_bucket."
+  type        = list(string)
+  default     = []
+}
+
 variable "badge_enabled" {
   description = "Generates a publicly-accessible URL for the projects build badge. Available as badge_url output when true."
   default     = true

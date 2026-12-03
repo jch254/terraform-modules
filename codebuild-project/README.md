@@ -83,6 +83,7 @@ Set `build_notifier_lambda_function_arn` to opt the project into the shared buil
 | build\_notifier\_github\_repo\_url | GitHub repository URL used to render commit links in shared build notification messages. | string | `""` | no |
 | build\_notifier\_lambda\_function\_arn | ARN of the shared build notification formatter Lambda. Leave empty to skip creating an EventBridge subscription. | string | `""` | no |
 | cache\_bucket | S3 bucket to use as build cache, the value must be a valid S3 bucket name/prefix | string | `""` | no |
+| cache\_modes | Local cache modes (`LOCAL_DOCKER_LAYER_CACHE`, `LOCAL_SOURCE_CACHE`, `LOCAL_CUSTOM_CACHE`). When set, the project uses a LOCAL cache instead of `cache_bucket` | list(string) | `[]` | no |
 | codebuild\_role\_arn | ARN of IAM role that allows CodeBuild to interact with dependent AWS services | string | n/a | yes |
 | create\_log\_group | Whether to create and manage the default /aws/codebuild/&lt;name&gt; CloudWatch log group. Set false when the log group is managed outside this module or when preserving parity with an existing unmanaged/default CodeBuild logging setup. | bool | `true` | no |
 | description | Description for the CodeBuild project. Defaults to the legacy module description when empty. | string | `""` | no |

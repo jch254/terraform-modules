@@ -20,6 +20,10 @@ locals {
   ]]
 
   webhook_filter_groups = length(var.webhook_filter_groups) > 0 ? var.webhook_filter_groups : local.default_webhook_filter_groups
+
+  # LOCAL wins when local cache modes are set; otherwise S3 when a bucket is
+  # given, else no cache. A project holds one cache type at a time.
+  cache_type = length(var.cache_modes) > 0 ? "LOCAL" : (var.cache_bucket == "" ? "NO_CACHE" : "S3")
 }
 
 resource "aws_cloudwatch_log_group" "codebuild_lg" {
@@ -66,8 +70,9 @@ resource "aws_codebuild_project" "codebuild_project" {
   }
 
   cache {
-    type     = var.cache_bucket == "" ? "NO_CACHE" : "S3"
-    location = var.cache_bucket
+    type     = local.cache_type
+    location = local.cache_type == "S3" ? var.cache_bucket : null
+    modes    = local.cache_type == "LOCAL" ? var.cache_modes : null
   }
 
   tags = local.tags
