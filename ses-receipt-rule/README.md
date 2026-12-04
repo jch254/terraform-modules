@@ -28,7 +28,7 @@ module "gtd_inbound_rule" {
   scan_enabled        = true
   tls_policy          = "Optional"
   s3_bucket_name      = "gtd-ses-emails"
-  lambda_function_arn = "arn:aws:lambda:ap-southeast-2:352311918919:function:gtd-ses-forwarder"
+  lambda_function_arn = "arn:aws:lambda:ap-southeast-2:123456789012:function:gtd-ses-forwarder"
 }
 ```
 
@@ -45,7 +45,7 @@ module "music_submission_rule" {
   scan_enabled        = true
   tls_policy          = "Optional"
   s3_bucket_name      = "lush-aural-treats-ses-emails"
-  lambda_function_arn = "arn:aws:lambda:ap-southeast-2:352311918919:function:lush-aural-treats-ses-forwarder"
+  lambda_function_arn = "arn:aws:lambda:ap-southeast-2:123456789012:function:lush-aural-treats-ses-forwarder"
   after               = module.gtd_inbound_rule.name
 }
 ```
@@ -107,5 +107,5 @@ After importing or moving state, run a plan and require no replacement. The live
 
 | Rule | Recipient | S3 bucket | Lambda |
 | --- | --- | --- | --- |
-| `gtd-inbound` | `parse.namasteapp.tech` | `gtd-ses-emails` | `arn:aws:lambda:ap-southeast-2:352311918919:function:gtd-ses-forwarder` |
-| `music-submission` | `parse.lushauraltreats.com` | `lush-aural-treats-ses-emails` | `arn:aws:lambda:ap-southeast-2:352311918919:function:lush-aural-treats-ses-forwarder` |
+| `gtd-inbound` | `parse.namasteapp.tech` | `gtd-ses-emails` | `arn:aws:lambda:ap-southeast-2:123456789012:function:gtd-ses-forwarder` |
+| `music-submission` | `parse.lushauraltreats.com` | `lush-aural-treats-ses-emails` | `arn:aws:lambda:ap-southeast-2:123456789012:function:lush-aural-treats-ses-forwarder` |

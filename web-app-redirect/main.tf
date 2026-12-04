@@ -23,35 +23,35 @@ POLICY
 }
 
 resource "aws_cloudfront_distribution" "cdn" {
-  enabled = true
-  aliases = [var.source_dns_name]
+  enabled     = true
+  aliases     = [var.source_dns_name]
   price_class = "PriceClass_All"
 
   origin {
     domain_name = aws_s3_bucket.redirect_bucket.website_endpoint
-    origin_id = "redirect_bucket_origin"
+    origin_id   = "redirect_bucket_origin"
 
     custom_origin_config {
-      http_port = "80"
-      https_port = "443"
+      http_port              = "80"
+      https_port             = "443"
       origin_protocol_policy = "http-only"
-      origin_ssl_protocols = ["TLSv1", "TLSv1.1", "TLSv1.2"]
+      origin_ssl_protocols   = ["TLSv1", "TLSv1.1", "TLSv1.2"]
     }
   }
 
   default_cache_behavior {
-    allowed_methods = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
-    cached_methods = ["GET", "HEAD"]
-    target_origin_id = "redirect_bucket_origin"
+    allowed_methods        = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
+    cached_methods         = ["GET", "HEAD"]
+    target_origin_id       = "redirect_bucket_origin"
     viewer_protocol_policy = "redirect-to-https"
-    compress = true
-    min_ttl = 0
-    default_ttl = 3600
-    max_ttl = 86400
+    compress               = true
+    min_ttl                = 0
+    default_ttl            = 3600
+    max_ttl                = 86400
 
     forwarded_values {
       query_string = true
-      headers = ["*"]
+      headers      = ["*"]
 
       cookies {
         forward = "all"
@@ -60,9 +60,9 @@ resource "aws_cloudfront_distribution" "cdn" {
   }
 
   viewer_certificate {
-    acm_certificate_arn      = var.acm_arn != null && var.acm_arn != "" ? var.acm_arn : null
-    ssl_support_method       = var.acm_arn != null && var.acm_arn != "" ? "sni-only" : null
-    minimum_protocol_version = var.acm_arn != null && var.acm_arn != "" ? "TLSv1" : null
+    acm_certificate_arn            = var.acm_arn != null && var.acm_arn != "" ? var.acm_arn : null
+    ssl_support_method             = var.acm_arn != null && var.acm_arn != "" ? "sni-only" : null
+    minimum_protocol_version       = var.acm_arn != null && var.acm_arn != "" ? "TLSv1" : null
     cloudfront_default_certificate = var.acm_arn == null || var.acm_arn == ""
   }
 
@@ -77,12 +77,12 @@ resource "aws_route53_record" "redirect_route53_record" {
   count = var.route53_zone_id != null && var.route53_zone_id != "" ? 1 : 0
 
   zone_id = var.route53_zone_id
-  name = var.source_dns_name
-  type = "A"
+  name    = var.source_dns_name
+  type    = "A"
 
   alias {
-    name = aws_cloudfront_distribution.cdn.domain_name
-    zone_id = aws_cloudfront_distribution.cdn.hosted_zone_id
+    name                   = aws_cloudfront_distribution.cdn.domain_name
+    zone_id                = aws_cloudfront_distribution.cdn.hosted_zone_id
     evaluate_target_health = false
   }
 }

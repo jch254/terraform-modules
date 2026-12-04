@@ -45,8 +45,8 @@ resource "aws_codepipeline" "codepipeline" {
   role_arn = var.codepipeline_role_arn
 
   artifact_store {
-    location = var.artifact_store_s3_bucket !== "" var.artifact_store_s3_bucket : aws_s3_bucket.artifacts[0].id
-    type = "S3"
+    location = var.artifact_store_s3_bucket != "" ? var.artifact_store_s3_bucket : aws_s3_bucket.artifacts[0].id
+    type     = "S3"
   }
 
   stage {
@@ -94,8 +94,8 @@ resource "aws_codepipeline" "codepipeline_with_approval" {
   role_arn = var.codepipeline_role_arn
 
   artifact_store {
-    location = var.artifact_store_s3_bucket !== "" var.artifact_store_s3_bucket : aws_s3_bucket.artifacts[0].id
-    type = "S3"
+    location = var.artifact_store_s3_bucket != "" ? var.artifact_store_s3_bucket : aws_s3_bucket.artifacts[0].id
+    type     = "S3"
   }
 
   stage {
