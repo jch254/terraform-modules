@@ -227,6 +227,28 @@ terraform validate
 
 Some legacy modules may require older Terraform/provider assumptions. Prefer targeted validation for changed modules unless doing a larger maintenance pass.
 
+### Tests
+
+Each module has native Terraform tests in `<module-name>/tests/main.tftest.hcl`. The tests mock every provider, so they need no AWS or Cloudflare credentials and create no real resources. They need Terraform 1.7 or later.
+
+Run every module's tests:
+
+```bash
+scripts/test.sh
+```
+
+Run the tests for one or more named modules:
+
+```bash
+scripts/test.sh ecr-repository web-app
+```
+
+The script shares one provider plugin cache between modules (`~/.terraform.d/plugin-cache` unless `TF_PLUGIN_CACHE_DIR` is set), so the first run downloads each provider once.
+
+GitHub Actions runs `terraform fmt -check -recursive` and `scripts/test.sh` on every pull request and on pushes to `master` (`.github/workflows/test.yml`).
+
+When you change a module, add or update a `run` block that covers the new behaviour. Most runs use `command = plan` and assert on values known from configuration. Computed values such as ARNs are unknown at plan time, so tests that need them use `command = apply` against the mocked provider.
+
 ## Release notes
 
 Tags this repo has shipped. See [Tags and versioning](#tags-and-versioning) for what each level of bump means.
