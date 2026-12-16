@@ -327,6 +327,49 @@ run "local_cache_wins_over_s3" {
   }
 }
 
+run "default_source_credential" {
+  command = plan
+
+  assert {
+    condition     = length(aws_codebuild_project.codebuild_project.source[0].auth) == 0
+    error_message = "No source auth should be set by default, so the account's default source credential is used."
+  }
+}
+
+run "source_auth_connection" {
+  command = plan
+
+  variables {
+    source_auth = {
+      type     = "CODECONNECTIONS"
+      resource = "arn:aws:codeconnections:ap-southeast-2:123456789012:connection/00000000-0000-0000-0000-000000000000"
+    }
+  }
+
+  assert {
+    condition     = aws_codebuild_project.codebuild_project.source[0].auth[0].type == "CODECONNECTIONS"
+    error_message = "The source auth type must come from var.source_auth.type."
+  }
+
+  assert {
+    condition     = aws_codebuild_project.codebuild_project.source[0].auth[0].resource == "arn:aws:codeconnections:ap-southeast-2:123456789012:connection/00000000-0000-0000-0000-000000000000"
+    error_message = "The source auth resource must come from var.source_auth.resource."
+  }
+}
+
+run "source_auth_rejects_unknown_type" {
+  command = plan
+
+  variables {
+    source_auth = {
+      type     = "OAUTH"
+      resource = "arn:aws:codebuild:ap-southeast-2:123456789012:token/github"
+    }
+  }
+
+  expect_failures = [var.source_auth]
+}
+
 run "webhook_default_filters" {
   command = plan
 

@@ -67,6 +67,15 @@ resource "aws_codebuild_project" "codebuild_project" {
     buildspec       = var.buildspec
     location        = var.source_location
     git_clone_depth = var.git_clone_depth
+
+    dynamic "auth" {
+      for_each = var.source_auth == null ? [] : [var.source_auth]
+
+      content {
+        type     = auth.value.type
+        resource = auth.value.resource
+      }
+    }
   }
 
   cache {
