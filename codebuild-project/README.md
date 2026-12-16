@@ -6,6 +6,8 @@ By default, the module creates and manages `/aws/codebuild/<name>` as a CloudWat
 
 When `webhook_enabled = true`, the webhook is replaced whenever the CodeBuild project source URL changes. This works around a CodeBuild/GitHub/provider gap where a GitHub repository rename can leave the webhook missing or invalid even though CodeBuild and Terraform still report a healthy webhook resource.
 
+Without `source_auth`, CodeBuild reads a GitHub source with the account's default source credential for the region. A token or OAuth grant tied to a personal account cannot see organisation repositories the organisation has not approved it for, and creating the webhook then fails with "Repository not found or permission denied". Set `source_auth = { type = "CODECONNECTIONS", resource = <connection ARN> }` to use a connection installed on the repository's owner instead. The service role in `codebuild_role_arn` then needs `codeconnections:GetConnection`, `codeconnections:GetConnectionToken` and `codeconnections:UseConnection` on that connection.
+
 ## Legacy Example
 
 ```hcl
@@ -95,6 +97,7 @@ Set `build_notifier_lambda_function_arn` to opt the project into the shared buil
 | name | Name of project (used in AWS resource names) | string | n/a | yes |
 | privileged\_mode | If set to true, enables running the Docker daemon inside a Docker container | string | `"false"` | no |
 | source\_location | HTTPS URL of CodeCommit repo or S3 bucket to use as project source | string | n/a | yes |
+| source\_auth | Optional credential for a `GITHUB`, `GITHUB_ENTERPRISE` or `BITBUCKET` source. `type` is `CODECONNECTIONS` (`resource` is the connection ARN) or `SECRETS_MANAGER` (`resource` is the secret ARN). Leave null to use the account's default source credential for the region. | object({ type = string, resource = string }) | `null` | no |
 | source\_type | Type of repository that contains the source code to be built. Valid values for this parameter are: CODECOMMIT, CODEPIPELINE, GITHUB or S3. | string | n/a | yes |
 | tags | Tags to apply to CodeBuild resources. | map(string) | `{}` | no |
 | webhook\_build\_type | Webhook build type. | string | `"BUILD"` | no |

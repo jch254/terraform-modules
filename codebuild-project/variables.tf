@@ -63,6 +63,20 @@ variable "source_location" {
   description = "HTTPS URL of CodeCommit repo or S3 bucket to use as project source"
 }
 
+variable "source_auth" {
+  description = "Optional credential for a GITHUB, GITHUB_ENTERPRISE or BITBUCKET source. type is CODECONNECTIONS (resource is the connection ARN) or SECRETS_MANAGER (resource is the secret ARN). Leave null to use the account's default source credential for the region."
+  type = object({
+    type     = string
+    resource = string
+  })
+  default = null
+
+  validation {
+    condition     = var.source_auth == null || contains(["CODECONNECTIONS", "SECRETS_MANAGER"], try(var.source_auth.type, ""))
+    error_message = "source_auth.type must be CODECONNECTIONS or SECRETS_MANAGER."
+  }
+}
+
 variable "git_clone_depth" {
   description = "Optional git clone depth for source checkout."
   default     = null
